@@ -9,7 +9,10 @@ renamed as (
         lower(receiver) as receiver,
         lower(company) as company_paying,
         cast("value" as decimal(10,2)) as amount,
-        dolar as dollar_cotation,
+        case
+            when trim("dolar") ~ '^[0-9]+([.,][0-9]+)?$'
+                then cast(replace("dolar", ',', '.') as decimal(10,2))
+        end as dollar_cotation,
         lower(intermediate_bank) as intermediate_bank,
         arquivo_origem
     from source

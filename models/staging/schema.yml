@@ -18,3 +18,69 @@ models:
                 expression: " > -5000"
               config:
                 severity: warn
+
+  - name: fct_savings_flows
+    description: >
+      Fluxos financeiros mensais consolidados por pessoa, tipo de fluxo, categoria e ticker.
+      Todos os ativos de investimento entram líquidos no mês (compra menos venda).
+    columns:
+      - name: month_date
+        description: 'Primeiro dia do mês de referência do fluxo financeiro'
+        tests:
+          - not_null
+
+      - name: person
+        description: 'Pessoa ou entidade associada ao fluxo (em minúsculas, ex.: casa, ricardo, lucas, luísa)'
+        tests:
+          - not_null
+
+      - name: flow_type
+        description: 'Tipo do fluxo financeiro (receita ou investimento)'
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['receita', 'investimento']
+
+      - name: category
+        description: 'Categoria do fluxo (renda, dolar ou outros)'
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['renda', 'dolar', 'outros']
+
+      - name: ticker
+        description: 'Código do ativo (nulo para fluxos de receita)'
+
+      - name: amount_brl
+        description: 'Valor consolidado em reais (BRL); vendas entram com sinal negativo'
+        tests:
+          - not_null
+
+  - name: fct_investor_savings_rate
+    description: >
+      Taxa de aporte líquido mensal por investidor em relação à receita total do mês.
+    columns:
+      - name: month_date
+        description: 'Primeiro dia do mês de referência'
+        tests:
+          - not_null
+
+      - name: person
+        description: 'Investidor avaliado no mês'
+        tests:
+          - not_null
+
+      - name: total_income
+        description: 'Receita total consolidada do mês (todas as pessoas somadas)'
+        tests:
+          - not_null
+
+      - name: invested_amount
+        description: 'Valor líquido investido pela pessoa no mês (compra menos venda)'
+        tests:
+          - not_null
+
+      - name: pct_of_total_income
+        description: 'Proporção do valor líquido investido pelo investidor sobre a receita total do mês (0–1)'
