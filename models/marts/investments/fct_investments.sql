@@ -4,12 +4,26 @@ with investments as (
 
 current_prices as (
     select
-        case 
-            when upper(trim(ticker)) in ('DOLAR', 'DÓLAR', 'USD', 'USDBRL=X') then 'USDBRL=X'
-            else upper(trim(ticker))
-        end as ticker,
+        ticker,
         current_price
-    from {{ ref('stg_current_prices') }}
+    from (
+        select
+            case 
+                when upper(trim(ticker)) in ('DOLAR', 'DÓLAR', 'USD', 'USDBRL=X') then 'USDBRL=X'
+                else upper(trim(ticker))
+            end as ticker,
+            current_price,
+            row_number() over (
+                partition by
+                    case 
+                        when upper(trim(ticker)) in ('DOLAR', 'DÓLAR', 'USD', 'USDBRL=X') then 'USDBRL=X'
+                        else upper(trim(ticker))
+                    end
+                order by updated_at desc nulls last
+            ) as rn
+        from {{ ref('stg_current_prices') }}
+    ) ranked_prices
+    where rn = 1
 ),
 
 -- 1. Normaliza tickers e padroniza transações
